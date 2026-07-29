@@ -100,7 +100,7 @@ describe('BrowserClient.submitError', () => {
   // which is the whole point of running the tracer alongside error reporting.
   it('attaches the active trace id so the error links to its trace', async () => {
     const span = {
-      spanContext: () => ({ traceId: '4bf92f3577b34da6a3ce929d0e0e4736', spanId: '', traceFlags: 1 }),
+      spanContext: () => ({ traceId: '4bf92f3577b34da6a3ce929d0e0e4736', spanId: '00f067aa0ba902b7', traceFlags: 1 }),
     } as unknown as Span;
     vi.spyOn(trace, 'getActiveSpan').mockReturnValue(span);
 
@@ -108,6 +108,20 @@ describe('BrowserClient.submitError', () => {
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.trace_id).toBe('4bf92f3577b34da6a3ce929d0e0e4736');
+  });
+
+  // A non-recording span carries all-zero ids; forwarding them would have the
+  // backend index an error against a trace that does not exist.
+  it('omits trace_id when the span context is not valid', async () => {
+    const span = {
+      spanContext: () => ({ traceId: '00000000000000000000000000000000', spanId: '0000000000000000', traceFlags: 0 }),
+    } as unknown as Span;
+    vi.spyOn(trace, 'getActiveSpan').mockReturnValue(span);
+
+    await client().submitError(new Error('boom'));
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.trace_id).toBeUndefined();
   });
 
   it('omits trace_id outside any span, rather than sending an empty one', async () => {

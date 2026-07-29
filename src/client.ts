@@ -13,7 +13,7 @@ import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
 import { XMLHttpRequestInstrumentation } from '@opentelemetry/instrumentation-xml-http-request';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
-import { trace } from '@opentelemetry/api';
+import { trace, isSpanContextValid } from '@opentelemetry/api';
 
 import { Config, resolveSampleRate } from './config';
 
@@ -109,8 +109,12 @@ export class BrowserClient {
       http_url: pageUrl,
     };
 
-    const traceId = trace.getActiveSpan()?.spanContext().traceId;
-    if (traceId) payload.trace_id = traceId;
+    // Validity matters: a non-recording span yields an all-zero id, which the
+    // backend would index as a real trace that matches nothing.
+    const spanContext = trace.getActiveSpan()?.spanContext();
+    if (spanContext && isSpanContextValid(spanContext)) {
+      payload.trace_id = spanContext.traceId;
+    }
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (this.config.token) headers['Authorization'] = `Bearer ${this.config.token}`;
