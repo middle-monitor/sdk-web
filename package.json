@@ -1,6 +1,6 @@
 {
   "name": "@middle-monitor/web",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Web SDK for Middle-Monitor: error reporting and fetch/XHR tracing for any frontend framework",
   "type": "module",
   "main": "dist/index.js",
