@@ -1,6 +1,6 @@
 {
   "name": "@middle-monitor/web",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Web SDK for Middle-Monitor: error reporting and fetch/XHR tracing for any frontend framework",
   "type": "module",
   "main": "dist/index.js",
@@ -11,6 +11,7 @@
       "default": "./dist/index.js"
     }
   },
+  "homepage": "https://middlemonitor.io/docs#sdk-web",
   "repository": {
     "type": "git",
     "url": "https://github.com/middle-monitor/sdk-web.git"
